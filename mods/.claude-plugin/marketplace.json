@@ -1,0 +1,11 @@
+{
+  "name": "masthead",
+  "owner": { "name": "Masthead" },
+  "plugins": [
+    {
+      "name": "masthead-usage",
+      "source": "./masthead-usage",
+      "description": "Sends Claude Code's usage limits and session cost to the Masthead notch app, in the desktop app too."
+    }
+  ]
+}

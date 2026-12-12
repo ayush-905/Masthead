@@ -1,0 +1,140 @@
+MASTHEAD @VERSION@ (packed @DATE@)
+
+Masthead puts your Claude Code and Codex sessions in the MacBook notch (a pill on screens without one):
+permission requests you can allow or deny without switching windows, agents' questions, alerts when a
+session finishes, fails or waits for you, and your usage limits.
+
+It is free and open source (MIT). Code, new releases and issues: https://github.com/ayush-905/Masthead
+
+
+WHAT YOU NEED
+
+  - macOS 14 or later.
+  - Claude Code (the terminal one or the desktop app), or Codex.
+  - Built and used on Apple silicon. The Intel version is in the app too, but has never run on an Intel Mac.
+
+
+INSTALL (about a minute)
+
+  1. Unzip, then in Terminal:
+
+         bash ~/Downloads/Masthead/install.sh
+
+     (Change the path if you unzipped somewhere else.) The script is short and says at its top what it does:
+     it copies Masthead.app to /Applications, clears the "downloaded" flag, and opens it.
+
+     Why the flag has to be cleared: Masthead is not notarised by Apple, so macOS refuses to open a
+     downloaded copy. Use the script rather than double-clicking the app in Downloads. On a
+     company-managed Mac that blocks such apps this won't work.
+
+  2. Click the binoculars in the menu bar, choose "Set Up Claude Code…", then "Preview install" and "Apply".
+     You see the exact change to ~/.claude/settings.json before it is made, the old file is copied first,
+     and "Preview removal" takes it all out again.
+     Optional, in the same window: "Add to every session" gives agents tools to ask you a question or send
+     you a note in the notch.
+
+  3. Start a NEW Claude Code session and ask for something that writes a file. A card should drop from the
+     notch. Click Allow, or press Control-Option-A from any app.
+
+  Codex: the same Setup window has tabs for Codex's hooks and tools. After applying, run /hooks in Codex
+  and trust Masthead's hooks.
+
+
+WHAT IT DOES ON YOUR MAC, SO NOTHING IS A SURPRISE
+
+  - Permission requests from Claude Code go to the notch first. If Masthead isn't running, or you don't
+    answer, the agent asks in its own window as before. Nothing is ever allowed because Masthead was away.
+  - Risky requests (rm -rf, sudo, force push and the like) ask for Touch ID before Allow. The risk label is a
+    hint, not a guarantee: read the command.
+  - Clipboard history is ON to start with: your last 20 copies, in memory only, for 8 hours at most, with
+    passwords and keys left out as well as it can tell. Settings > Clipboard & screenshots turns it off.
+  - Pull requests are ON to start with: your own gh command asks GitHub every 2 minutes for your open pull
+    requests. Settings > Pull requests turns it off. Without gh nothing happens.
+  - New screenshots show up in the notch; macOS asks once whether Masthead may look in the Desktop folder.
+    Settings > Clipboard & screenshots turns it off.
+  - The Mac stays awake while an agent is working. Settings > General turns it off.
+  - Reminders and Calendar are only used after you click "Use Reminders" or "Use Calendar" on those pages.
+  - Jumping back to a terminal tab and the music keys ask once for Automation permission.
+  - Once a day Masthead asks GitHub whether a newer release exists and shows a note if so. It never
+    downloads or installs anything itself. Settings > General turns the look off.
+
+  Kept only on your Mac, in ~/Library/Application Support/Masthead (a folder only you can open): a log of
+  your decisions with up to 2,000 characters of each command or plan, the list of running sessions, the
+  Notes page, and copies of the settings files Setup changed. None of it is sent anywhere: the only network
+  use is that daily look for a release and your own gh command asking for your pull requests.
+
+
+KEYS
+
+  Control-Option-N   open the notch and give it the keyboard
+  Control-Option-A   allow the request on show          Control-Option-D   deny it
+  Control-Option-V   clipboard history                  Control-Option-F   focus timer
+  A long command shows "Show all" instead of Allow: the first press shows all of it, a later one allows.
+
+
+FEEDBACK
+
+  Problems and ideas are welcome at https://github.com/ayush-905/Masthead/issues. Most useful:
+
+  - Did the install and Setup work first time? Where did you get stuck?
+  - Do the cards show enough to decide? Was anything allowed or denied that you didn't mean?
+  - Anything slow, noisy or in the way. Anything that looked wrong on your screen (external screens too).
+
+  If you find a way to get a request allowed without you, please report it privately first (the README's
+  "Privacy and security" section says how), not in a public issue.
+
+
+OPTIONAL: USAGE BARS FOR SESSIONS IN THE CLAUDE DESKTOP APP
+
+  In a terminal, usage comes from Claude Code's status line. The desktop app has none, so a small mod sends
+  the same numbers. Keep the mods folder somewhere it can stay, then add it:
+
+         mkdir -p ~/Library/"Application Support"/Masthead
+         cp -R ~/Downloads/Masthead/mods ~/Library/"Application Support"/Masthead/
+         claude plugin marketplace add ~/Library/"Application Support"/Masthead/mods
+         claude plugin install masthead-usage@masthead
+
+
+IF YOU HAD CROWSNEST
+
+  Masthead is the new name of Crowsnest. Install it as above; the first time it opens it asks Crowsnest to
+  quit and brings over your activity log, notes, settings and Reminders list. Then, once:
+
+  1. Binoculars > "Set Up Claude Code…" > "Preview install" > "Apply", so the hooks name Masthead instead
+     of Crowsnest. Add the tools again in the same window; the old "crowsnest" entry is taken out for you.
+  2. Start new sessions, and delete /Applications/Crowsnest.app.
+  3. macOS asks once more for the permissions Crowsnest had. If you used the mod, swap it:
+
+         claude plugin uninstall crowsnest-usage@crowsnest
+         claude plugin marketplace remove crowsnest
+
+     and add it again as described above.
+
+
+IF SOMETHING GOES WRONG
+
+  - No cards: start a new session (running ones don't pick up new hooks), and look at the menu: it says
+    "Set Up Claude Code… (not set up)" when the hooks are missing.
+  - If you move Masthead.app after Setup, open Setup and apply again: the hooks name the app's place.
+  - For a log, restart it from Terminal and send the file. It names commands and project folders, so look
+    through it first:
+
+         pkill -x Masthead; open /Applications/Masthead.app --stdout /tmp/masthead.log --stderr /tmp/masthead.log
+
+
+REMOVE IT
+
+  1. Binoculars > "Set Up Claude Code…" > "Preview removal" > "Apply". Press "Remove" beside the tools if
+     you added them. Do the same on the Codex and Claude app tabs if you used them.
+  2. Quit Masthead from its menu and delete /Applications/Masthead.app.
+  3. To leave nothing behind:
+
+         rm -rf ~/Library/"Application Support"/Masthead
+         defaults delete dev.masthead.app
+
+     and, if you added the mod:
+
+         claude plugin uninstall masthead-usage@masthead
+         claude plugin marketplace remove masthead
+
+  Remove the hooks (step 1) before deleting the app, or Claude Code will report a missing hook command.

@@ -1,0 +1,5 @@
+{
+  "name": "masthead-usage",
+  "version": "0.1.0",
+  "description": "Sends Claude Code's usage limits and session cost to the Masthead notch app, in the desktop app too."
+}
